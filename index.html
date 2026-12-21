@@ -22,23 +22,15 @@
       color: var(--text);
       line-height: 1.6;
     }
-    .container {
-      max-width: 780px;
-      margin: 0 auto;
-    }
-    h1 {
-      margin: 0 0 16px;
-      font-size: 24px;
-    }
-    .search-box {
-      position: sticky;
-      top: 12px;
-      z-index: 10;
-      background: var(--bg);
-      padding-bottom: 12px;
+    .container { max-width: 780px; margin: 0 auto; }
+    h1 { margin: 0 0 16px; font-size: 24px; }
+    .search-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
     }
     #searchInput {
-      width: 100%;
+      flex: 1;
       padding: 12px 16px;
       font-size: 16px;
       color: var(--text);
@@ -47,58 +39,29 @@
       border-radius: 10px;
       outline: none;
     }
-    #searchInput:focus {
-      border-color: var(--accent);
+    #searchInput:focus { border-color: var(--accent); }
+    button {
+      padding: 0 20px;
+      font-size: 15px;
+      font-weight: 600;
+      color: #fff;
+      background: var(--accent);
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
     }
-    .status {
-      margin-top: 8px;
-      font-size: 13px;
-      color: var(--muted);
-    }
-    .results {
-      display: grid;
-      gap: 12px;
-      margin-top: 12px;
-    }
+    .status { font-size: 13px; color: var(--muted); margin-bottom: 16px; }
+    .results { display: grid; gap: 12px; }
     .card {
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 16px;
     }
-    .card-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 6px;
-    }
-    .title {
-      font-weight: 700;
-      font-size: 17px;
-    }
-    .tag {
-      font-size: 12px;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: rgba(47, 129, 247, 0.15);
-      color: #79c0ff;
-      white-space: nowrap;
-    }
-    .desc {
-      color: var(--muted);
-      font-size: 14px;
-      margin: 0 0 10px;
-    }
-    .link {
-      display: inline-block;
-      color: #58a6ff;
-      text-decoration: none;
-      font-size: 14px;
-    }
-    .link:hover {
-      text-decoration: underline;
-    }
+    .title { font-weight: 700; font-size: 17px; margin-bottom: 6px; }
+    .desc { color: var(--muted); font-size: 14px; margin: 0 0 10px; }
+    .link { color: #58a6ff; text-decoration: none; font-size: 14px; }
+    .link:hover { text-decoration: underline; }
     .empty {
       text-align: center;
       padding: 32px;
@@ -112,79 +75,66 @@
   <div class="container">
     <h1>abex</h1>
 
-    <div class="search-box">
-      <input id="searchInput" type="search" placeholder="ค้นหาชื่อ หมวดหมู่ หรือรายละเอียด..." autocomplete="off">
-      <div class="status" id="statusText"></div>
+    <div class="search-row">
+      <input id="searchInput" type="search" placeholder="พิมพ์คำที่ต้องการค้นหา เช่น เทคโนโลยี..." autocomplete="off">
+      <button id="searchBtn">ค้นหา</button>
     </div>
+    <div class="status" id="statusText">พิมพ์คำค้นหาแล้วกดปุ่มค้นหา (ดึงข้อมูลจาก Wikipedia ภาษาไทย)</div>
 
     <div class="results" id="results"></div>
   </div>
 
   <script>
-    // เพิ่ม/แก้/ลบ ข้อมูลที่ต้องการให้ค้นหาได้ตรงนี้
-    const ITEMS = [
-      {
-        title: "ตัวอย่างข้อมูล 1",
-        category: "ทั่วไป",
-        description: "คำอธิบายหรือคีย์เวิร์ดสำหรับค้นหา",
-        url: "https://example.com"
-      },
-      {
-        title: "ติดต่อแอดมิน",
-        category: "ช่วยเหลือ",
-        description: "โทร 081-234-5678 หรือทักแชต",
-        url: ""
-      },
-      {
-        title: "คู่มือใช้งานเบื้องต้น",
-        category: "เอกสาร",
-        description: "วิธีเปิดเว็บ แก้ไขไฟล์ และอัปเดตหน้าเพจ",
-        url: "https://github.com"
-      }
-    ];
-
     const searchInput = document.getElementById("searchInput");
+    const searchBtn = document.getElementById("searchBtn");
     const resultsEl = document.getElementById("results");
     const statusEl = document.getElementById("statusText");
 
-    function escapeHtml(str = "") {
-      return str
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
-    function render(query = "") {
-      const q = query.trim().toLowerCase();
-      const filtered = ITEMS.filter(item => {
-        const hay = `${item.title} ${item.category} ${item.description}`.toLowerCase();
-        return !q || hay.includes(q);
-      });
-
-      statusEl.textContent = q
-        ? `พบ ${filtered.length} รายการจากคำว่า "${query.trim()}"`
-        : `ทั้งหมด ${ITEMS.length} รายการ`;
-
-      if (filtered.length === 0) {
-        resultsEl.innerHTML = `<div class="empty">ไม่พบข้อมูลที่ตรงกับคำค้นหา</div>`;
+    async function doSearch() {
+      const q = searchInput.value.trim();
+      if (!q) {
+        resultsEl.innerHTML = "";
+        statusEl.textContent = "กรุณาพิมพ์คำที่ต้องการค้นหา";
         return;
       }
 
-      resultsEl.innerHTML = filtered.map(item => `
-        <article class="card">
-          <div class="card-top">
-            <div class="title">${escapeHtml(item.title)}</div>
-            ${item.category ? `<span class="tag">${escapeHtml(item.category)}</span>` : ""}
-          </div>
-          ${item.description ? `<p class="desc">${escapeHtml(item.description)}</p>` : ""}
-          ${item.url ? `<a class="link" href="${escapeHtml(item.url)}" target="_blank" rel="noopener">เปิดลิงก์ →</a>` : ""}
-        </article>
-      `).join("");
+      statusEl.textContent = `กำลังค้นหา "${q}"...`;
+      resultsEl.innerHTML = "";
+
+      try {
+        const url = `https://th.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(q)}&utf8=&format=json&origin=*&srlimit=10`;
+        const res = await fetch(url);
+        const data = await res.json();
+        const items = data?.query?.search || [];
+
+        if (items.length === 0) {
+          statusEl.textContent = `พบ 0 รายการ`;
+          resultsEl.innerHTML = `<div class="empty">ไม่พบข้อมูลที่เกี่ยวกับ "${q}"</div>`;
+          return;
+        }
+
+        statusEl.textContent = `พบผลลัพธ์ ${items.length} รายการสำหรับ "${q}"`;
+        resultsEl.innerHTML = items.map(item => {
+          const cleanSnippet = item.snippet.replace(/<[^>]+>/g, "");
+          const pageUrl = `https://th.wikipedia.org/wiki/${encodeURIComponent(item.title)}`;
+          return `
+            <article class="card">
+              <div class="title">${item.title}</div>
+              <p class="desc">${cleanSnippet}...</p>
+              <a class="link" href="${pageUrl}" target="_blank" rel="noopener">อ่านบทความเต็ม →</a>
+            </article>
+          `;
+        }).join("");
+      } catch (err) {
+        statusEl.textContent = "เกิดข้อผิดพลาดในการเชื่อมต่อ";
+        resultsEl.innerHTML = `<div class="empty">ไม่สามารถดึงข้อมูลได้ในขณะนี้ กรุณาลองใหม่อีกครั้ง</div>`;
+      }
     }
 
-    searchInput.addEventListener("input", e => render(e.target.value));
-    render();
+    searchBtn.addEventListener("click", doSearch);
+    searchInput.addEventListener("keydown", e => {
+      if (e.key === "Enter") doSearch();
+    });
   </script>
 </body>
 </html>
