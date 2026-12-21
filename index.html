@@ -3,104 +3,188 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>abex</title>
+  <title>abex — ค้นหาข้อมูล</title>
   <style>
+    :root {
+      --bg: #0d1117;
+      --panel: #161b22;
+      --border: #30363d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent: #2f81f7;
+    }
+    * { box-sizing: border-box; }
     body {
+      margin: 0;
+      padding: 24px 16px 60px;
       font-family: system-ui, -apple-system, sans-serif;
-      max-width: 900px;
-      margin: 40px auto;
-      padding: 0 16px;
+      background: var(--bg);
+      color: var(--text);
       line-height: 1.6;
+    }
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+    }
+    h1 {
+      margin: 0 0 16px;
+      font-size: 24px;
     }
     .search-box {
       position: sticky;
       top: 12px;
       z-index: 10;
-      margin-bottom: 24px;
+      background: var(--bg);
+      padding-bottom: 12px;
     }
     #searchInput {
       width: 100%;
       padding: 12px 16px;
       font-size: 16px;
-      border: 1px solid #ccc;
+      color: var(--text);
+      background: var(--panel);
+      border: 1px solid var(--border);
       border-radius: 10px;
-      box-sizing: border-box;
-      background: #fff;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+      outline: none;
     }
-    .search-status {
+    #searchInput:focus {
+      border-color: var(--accent);
+    }
+    .status {
+      margin-top: 8px;
       font-size: 13px;
-      color: #666;
-      margin-top: 6px;
+      color: var(--muted);
     }
-    .no-result {
-      display: none;
-      padding: 20px;
+    .results {
+      display: grid;
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .title {
+      font-weight: 700;
+      font-size: 17px;
+    }
+    .tag {
+      font-size: 12px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(47, 129, 247, 0.15);
+      color: #79c0ff;
+      white-space: nowrap;
+    }
+    .desc {
+      color: var(--muted);
+      font-size: 14px;
+      margin: 0 0 10px;
+    }
+    .link {
+      display: inline-block;
+      color: #58a6ff;
+      text-decoration: none;
+      font-size: 14px;
+    }
+    .link:hover {
+      text-decoration: underline;
+    }
+    .empty {
       text-align: center;
-      color: #777;
-      border: 1px dashed #ccc;
-      border-radius: 10px;
+      padding: 32px;
+      color: var(--muted);
+      border: 1px dashed var(--border);
+      border-radius: 12px;
     }
   </style>
 </head>
 <body>
+  <div class="container">
+    <h1>abex</h1>
 
-  <!-- ช่องค้นหา -->
-  <div class="search-box">
-    <input type="text" id="searchInput" placeholder="พิมพ์คำที่ต้องการค้นหา..." autocomplete="off">
-    <div class="search-status" id="searchStatus"></div>
+    <div class="search-box">
+      <input id="searchInput" type="search" placeholder="ค้นหาชื่อ หมวดหมู่ หรือรายละเอียด..." autocomplete="off">
+      <div class="status" id="statusText"></div>
+    </div>
+
+    <div class="results" id="results"></div>
   </div>
 
-  <!-- เนื้อหาหลักของเว็บ (วางโค้ดเดิมของคุณไว้ในนี้) -->
-  <main id="contentArea">
-    <h1>หน้าเว็บของฉัน</h1>
-    <ul>
-      <li>ตัวอย่างรายการที่ 1</li>
-      <li>ตัวอย่างรายการที่ 2</li>
-      <li>ตัวอย่างรายการที่ 3</li>
-    </ul>
-  </main>
-
-  <div class="no-result" id="noResult">ไม่พบข้อมูลที่ค้นหา</div>
-
   <script>
-    const searchInput = document.getElementById('searchInput');
-    const contentArea = document.getElementById('contentArea');
-    const noResult = document.getElementById('noResult');
-    const searchStatus = document.getElementById('searchStatus');
+    // เพิ่ม/แก้/ลบ ข้อมูลที่ต้องการให้ค้นหาได้ตรงนี้
+    const ITEMS = [
+      {
+        title: "ตัวอย่างข้อมูล 1",
+        category: "ทั่วไป",
+        description: "คำอธิบายหรือคีย์เวิร์ดสำหรับค้นหา",
+        url: "https://example.com"
+      },
+      {
+        title: "ติดต่อแอดมิน",
+        category: "ช่วยเหลือ",
+        description: "โทร 081-234-5678 หรือทักแชต",
+        url: ""
+      },
+      {
+        title: "คู่มือใช้งานเบื้องต้น",
+        category: "เอกสาร",
+        description: "วิธีเปิดเว็บ แก้ไขไฟล์ และอัปเดตหน้าเพจ",
+        url: "https://github.com"
+      }
+    ];
 
-    // เลือกบล็อกย่อยที่ต้องการให้ซ่อน/แสดงตามคำค้นหา
-    const targets = Array.from(
-      contentArea.querySelectorAll('li, tr, .card, .item, article, section > p, section > div')
-    );
+    const searchInput = document.getElementById("searchInput");
+    const resultsEl = document.getElementById("results");
+    const statusEl = document.getElementById("statusText");
 
-    searchInput.addEventListener('input', () => {
-      const query = searchInput.value.trim().toLowerCase();
+    function escapeHtml(str = "") {
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
 
-      if (!query) {
-        targets.forEach(el => (el.style.display = ''));
-        noResult.style.display = 'none';
-        searchStatus.textContent = '';
+    function render(query = "") {
+      const q = query.trim().toLowerCase();
+      const filtered = ITEMS.filter(item => {
+        const hay = `${item.title} ${item.category} ${item.description}`.toLowerCase();
+        return !q || hay.includes(q);
+      });
+
+      statusEl.textContent = q
+        ? `พบ ${filtered.length} รายการจากคำว่า "${query.trim()}"`
+        : `ทั้งหมด ${ITEMS.length} รายการ`;
+
+      if (filtered.length === 0) {
+        resultsEl.innerHTML = `<div class="empty">ไม่พบข้อมูลที่ตรงกับคำค้นหา</div>`;
         return;
       }
 
-      let matchedCount = 0;
+      resultsEl.innerHTML = filtered.map(item => `
+        <article class="card">
+          <div class="card-top">
+            <div class="title">${escapeHtml(item.title)}</div>
+            ${item.category ? `<span class="tag">${escapeHtml(item.category)}</span>` : ""}
+          </div>
+          ${item.description ? `<p class="desc">${escapeHtml(item.description)}</p>` : ""}
+          ${item.url ? `<a class="link" href="${escapeHtml(item.url)}" target="_blank" rel="noopener">เปิดลิงก์ →</a>` : ""}
+        </article>
+      `).join("");
+    }
 
-      if (targets.length > 0) {
-        targets.forEach(el => {
-          const text = el.textContent.toLowerCase();
-          const isMatch = text.includes(query);
-          el.style.display = isMatch ? '' : 'none';
-          if (isMatch) matchedCount++;
-        });
-      } else {
-        const hasMatch = contentArea.textContent.toLowerCase().includes(query);
-        matchedCount = hasMatch ? 1 : 0;
-      }
-
-      noResult.style.display = matchedCount === 0 ? 'block' : 'none';
-      searchStatus.textContent = `พบผลลัพธ์ที่ตรงกัน ${matchedCount} รายการ`;
-    });
+    searchInput.addEventListener("input", e => render(e.target.value));
+    render();
   </script>
 </body>
 </html>
