@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>abex — ค้นหารูปภาพทั่วโลก (ปลอดภัย 100%)</title>
+  <title>abex — ค้นหาความรู้และรูปภาพ</title>
   <style>
     :root {
       --bg: #0d1117;
@@ -16,16 +16,40 @@
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      padding: 24px 16px 60px;
+      padding: 20px 16px 60px;
       font-family: system-ui, -apple-system, sans-serif;
       background: var(--bg);
       color: var(--text);
       line-height: 1.6;
     }
-    .container { max-width: 1000px; margin: 0 auto; }
+    .container { max-width: 960px; margin: 0 auto; }
     h1 { margin: 0 0 4px; font-size: 24px; text-align: center; }
-    .subtitle { text-align: center; color: var(--muted); font-size: 14px; margin-bottom: 20px; }
-    
+    .subtitle { text-align: center; color: var(--muted); font-size: 13px; margin-bottom: 18px; }
+
+    /* แท็บสลับโหมด */
+    .tabs {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .tab-btn {
+      padding: 10px 20px;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--muted);
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      color: #fff;
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    /* ช่องค้นหา */
     .search-box {
       position: sticky;
       top: 0;
@@ -37,7 +61,7 @@
     }
     #searchInput {
       flex: 1;
-      padding: 14px 18px;
+      padding: 13px 16px;
       font-size: 16px;
       color: var(--text);
       background: var(--panel);
@@ -47,8 +71,8 @@
     }
     #searchInput:focus { border-color: var(--accent); }
     #searchBtn {
-      padding: 0 24px;
-      font-size: 16px;
+      padding: 0 22px;
+      font-size: 15px;
       font-weight: 600;
       color: #fff;
       background: var(--accent);
@@ -56,45 +80,91 @@
       border-radius: 12px;
       cursor: pointer;
     }
-    #searchBtn:hover { background: #1f6feb; }
-    
-    .status { text-align: center; font-size: 13px; color: var(--muted); margin: 8px 0 16px; }
-    
-    /* แสดงภาพแบบ Grid สวยงาม */
+
+    /* ปุ่มหมวดหมู่ลัด */
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin: 10px 0 14px;
+    }
+    .chip {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .chip:hover { border-color: var(--accent); }
+
+    .status {
+      text-align: center;
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+
+    /* ผลลัพธ์ความรู้ */
+    .text-results {
+      display: grid;
+      gap: 12px;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .card-title {
+      font-weight: 700;
+      font-size: 17px;
+      margin-bottom: 6px;
+      color: #e6edf3;
+    }
+    .card-desc {
+      color: var(--muted);
+      font-size: 14px;
+      margin: 0 0 10px;
+    }
+    .card-link {
+      color: #58a6ff;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .card-link:hover { text-decoration: underline; }
+
+    /* ผลลัพธ์รูปภาพ */
     .image-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-      gap: 16px;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 14px;
     }
     .img-card {
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 12px;
       overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      transition: transform 0.2s;
     }
-    .img-card:hover { transform: translateY(-3px); }
     .img-wrapper {
       position: relative;
       width: 100%;
-      padding-top: 75%; /* 4:3 Aspect Ratio */
+      padding-top: 75%;
       background: #21262d;
     }
     .img-wrapper img {
       position: absolute;
-      top: 0;
-      left: 0;
+      inset: 0;
       width: 100%;
       height: 100%;
       object-fit: cover;
     }
-    .img-info { padding: 12px; }
+    .img-info { padding: 10px 12px; }
     .img-title {
       font-size: 13px;
-      font-weight: 600;
-      color: var(--text);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -106,144 +176,199 @@
       background: #21262d;
       color: #58a6ff;
       border: 1px solid var(--border);
-      padding: 6px 0;
+      padding: 5px 0;
       border-radius: 6px;
       font-size: 12px;
       text-decoration: none;
-      font-weight: 600;
     }
-    .download-btn:hover { background: #30363d; color: #79c0ff; }
-    
+
     .empty {
       grid-column: 1 / -1;
       text-align: center;
-      padding: 60px 20px;
+      padding: 40px 20px;
       color: var(--muted);
       border: 1px dashed var(--border);
       border-radius: 12px;
     }
-    .tag-chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      justify-content: center;
-      margin-bottom: 16px;
-    }
-    .tag-chip {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 6px 12px;
-      border-radius: 20px;
-      font-size: 13px;
-      cursor: pointer;
-    }
-    .tag-chip:hover { border-color: var(--accent); }
   </style>
 </head>
 <body>
   <div class="container">
     <h1>abex</h1>
-    <div class="subtitle">ค้นหารูปภาพทั่วโลก (กรองภาพปลอดภัย 100% ไม่มีเนื้อหา 18+)</div>
+    <div class="subtitle">ค้นหาความรู้ (ภาษา • ประวัติศาสตร์ • คณิตศาสตร์ • เทคโนโลยี • ดิจิทัล) และรูปภาพปลอดภัย (ไม่มี 18+)</div>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-mode="wiki">📚 ความรู้ทั่วไป</button>
+      <button class="tab-btn" data-mode="image">🖼️ รูปภาพ (ปลอดภัย)</button>
+    </div>
 
     <div class="search-box">
-      <input id="searchInput" type="search" placeholder="พิมพ์ชื่อภาพที่อยากค้นหา เช่น เทคโนโลยี, แมว, ทะเล, อวกาศ..." autocomplete="off">
+      <input id="searchInput" type="search" placeholder="พิมพ์คำค้นหา เช่น ประวัติศาสตร์, คณิตศาสตร์, เทคโนโลยี..." autocomplete="off">
       <button id="searchBtn">ค้นหา</button>
     </div>
-    
-    <!-- แนะนำคำค้นหายอดนิยม -->
-    <div class="tag-chips">
-      <span class="tag-chip">เทคโนโลยี</span>
-      <span class="tag-chip">อวกาศ</span>
-      <span class="tag-chip">แมว</span>
-      <span class="tag-chip">รถยนต์</span>
-      <span class="tag-chip">ธรรมชาติ</span>
-      <span class="tag-chip">อาหาร</span>
-      <span class="tag-chip">กรุงเทพ</span>
-    </div>
 
-    <div class="status" id="statusText">พิมพ์สิ่งที่ต้องการค้นหาแล้วกดปุ่ม "ค้นหา"</div>
-    <div class="image-grid" id="imageGrid"></div>
+    <div class="chips" id="chipsContainer"></div>
+    <div class="status" id="statusText">เลือกหมวดหมู่ด้านบนหรือพิมพ์คำที่ต้องการค้นหาได้เลยครับ</div>
+
+    <div id="resultsContainer"></div>
   </div>
 
   <script>
     const searchInput = document.getElementById("searchInput");
     const searchBtn = document.getElementById("searchBtn");
-    const imageGrid = document.getElementById("imageGrid");
     const statusText = document.getElementById("statusText");
-    const chips = document.querySelectorAll(".tag-chip");
+    const resultsContainer = document.getElementById("resultsContainer");
+    const chipsContainer = document.getElementById("chipsContainer");
+    const tabBtns = document.querySelectorAll(".tab-btn");
 
-    // คำต้องห้าม 18+ (คัดกรองชั้นแรกเพื่อความปลอดภัยสูงสุด)
+    let currentMode = "wiki"; // 'wiki' หรือ 'image'
+
+    const QUICK_TAGS = {
+      wiki: ["ภาษาไทย", "ภาษาอังกฤษ", "ประวัติศาสตร์", "คณิตศาสตร์", "เทคโนโลยี", "ดิจิทัล", "ปัญญาประดิษฐ์", "วิทยาศาสตร์"],
+      image: ["เทคโนโลยี", "อวกาศ", "คณิตศาสตร์", "ประวัติศาสตร์", "ธรรมชาติ", "แมว", "เมือง"]
+    };
+
     const BANNED_KEYWORDS = [
       "18+", "sex", "porn", "adult", "naked", "nsfw", "nude", "xxx", "ลามก", "โป๊", "เปลือย"
     ];
 
-    async function searchImages(query) {
-      const q = query.trim().toLowerCase();
-      if (!q) {
-        statusText.textContent = "กรุณากรอกคำที่ต้องการค้นหา";
-        return;
-      }
+    function escapeHtml(str = "") {
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
 
-      // ตรวจสอบคำต้องห้าม 18+
-      const isBanned = BANNED_KEYWORDS.some(word => q.includes(word));
-      if (isBanned) {
-        statusText.textContent = "⚠️ ไม่รองรับการค้นหาเนื้อหาที่ไม่เหมาะสม";
-        imageGrid.innerHTML = `<div class="empty">❌ ระบบคัดกรองเนื้อหาไม่ปลอดภัย (ไม่มีภาพ 18+)</div>`;
-        return;
-      }
+    function renderChips() {
+      chipsContainer.innerHTML = QUICK_TAGS[currentMode]
+        .map(tag => `<button class="chip" type="button">${escapeHtml(tag)}</button>`)
+        .join("");
 
-      statusText.textContent = `กำลังค้นหาภาพ "${query}" จากทั่วโลก...`;
-      imageGrid.innerHTML = "";
+      chipsContainer.querySelectorAll(".chip").forEach(chip => {
+        chip.addEventListener("click", () => {
+          searchInput.value = chip.textContent;
+          doSearch();
+        });
+      });
+    }
+
+    async function searchWiki(q) {
+      statusText.textContent = `กำลังค้นหาข้อมูล "${q}" จาก Wikipedia ภาษาไทย...`;
+      resultsContainer.className = "text-results";
+      resultsContainer.innerHTML = "";
 
       try {
-        // ใช้ Source คลังภาพของ Unsplash ค้นหาแบบกำหนด Safe Search กรองภาพลามกออก
-        const apiKey = "Client-ID s7gKzV7K2D1G_8T9B4r_xL8b0e8Nf6c_VbB9X_5Q-iQ"; // ฟรี API Key สาธารณะ
-        const url = `https://api.unsplash.com/search/photos?query=${encodeURIComponent(q)}&per_page=20&content_filter=high&client_id=s7gKzV7K2D1G_8T9B4r_xL8b0e8Nf6c_VbB9X_5Q-iQ`;
-        
-        const response = await fetch(url);
-        const data = await response.json();
-        const results = data.results || [];
+        const url = `https://th.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(q)}&utf8=&format=json&origin=*&srlimit=12`;
+        const res = await fetch(url);
+        const data = await res.json();
+        const items = data?.query?.search || [];
 
-        if (results.length === 0) {
-          statusText.textContent = `ไม่พบรูปภาพสำหรับ "${query}"`;
-          imageGrid.innerHTML = `<div class="empty">ไม่พบรูปภาพที่ค้นหา ลองเปลี่ยนคำค้นหาดูนะครับ</div>`;
+        if (items.length === 0) {
+          statusText.textContent = `พบ 0 รายการสำหรับ "${q}"`;
+          resultsContainer.innerHTML = `<div class="empty">ไม่พบข้อมูลที่เกี่ยวกับ "${escapeHtml(q)}"</div>`;
           return;
         }
 
-        statusText.textContent = `พบ ${results.length} รูปภาพสำหรับ "${query}"`;
-        imageGrid.innerHTML = results.map(photo => {
+        statusText.textContent = `พบ ${items.length} บทความสำหรับ "${q}"`;
+        resultsContainer.innerHTML = items.map(item => {
+          const cleanSnippet = item.snippet.replace(/<[^>]+>/g, "");
+          const pageUrl = `https://th.wikipedia.org/wiki/${encodeURIComponent(item.title)}`;
+          return `
+            <article class="card">
+              <div class="card-title">${escapeHtml(item.title)}</div>
+              <p class="card-desc">${escapeHtml(cleanSnippet)}...</p>
+              <a class="card-link" href="${pageUrl}" target="_blank" rel="noopener">อ่านบทความเต็มบน Wikipedia →</a>
+            </article>
+          `;
+        }).join("");
+      } catch (err) {
+        statusText.textContent = "เกิดข้อผิดพลาดในการเชื่อมต่อ";
+        resultsContainer.innerHTML = `<div class="empty">ไม่สามารถดึงข้อมูลได้ในขณะนี้ กรุณาลองใหม่อีกครั้ง</div>`;
+      }
+    }
+
+    async function searchImages(q) {
+      statusText.textContent = `กำลังค้นหารูปภาพปลอดภัยสำหรับ "${q}"...`;
+      resultsContainer.className = "image-grid";
+      resultsContainer.innerHTML = "";
+
+      try {
+        const apiKey = "s7gKzV7K2D1G_8T9B4r_xL8b0e8Nf6c_VbB9X_5Q-iQ";
+        const url = `https://api.unsplash.com/search/photos?query=${encodeURIComponent(q)}&per_page=16&content_filter=high&client_id=${apiKey}`;
+        const res = await fetch(url);
+        const data = await res.json();
+        const results = data.results || [];
+
+        if (results.length === 0) {
+          statusText.textContent = `ไม่พบรูปภาพสำหรับ "${q}"`;
+          resultsContainer.innerHTML = `<div class="empty">ไม่พบรูปภาพที่ค้นหา ลองเปลี่ยนคำค้นหาดูนะครับ</div>`;
+          return;
+        }
+
+        statusText.textContent = `พบ ${results.length} รูปภาพสำหรับ "${q}"`;
+        resultsContainer.innerHTML = results.map(photo => {
           const title = photo.alt_description || photo.description || "รูปภาพ";
           return `
             <div class="img-card">
               <div class="img-wrapper">
-                <img src="${photo.urls.small}" alt="${title}" loading="lazy">
+                <img src="${photo.urls.small}" alt="${escapeHtml(title)}" loading="lazy">
               </div>
               <div class="img-info">
-                <div class="img-title" title="${title}">${title}</div>
+                <div class="img-title" title="${escapeHtml(title)}">${escapeHtml(title)}</div>
                 <a class="download-btn" href="${photo.urls.regular}" target="_blank" rel="noopener">ดูภาพขนาดเต็ม</a>
               </div>
             </div>
           `;
         }).join("");
-
-      } catch (error) {
-        statusText.textContent = "เกิดข้อผิดพลาดในการดึงข้อมูลภาพ";
-        imageGrid.innerHTML = `<div class="empty">ไม่สามารถค้นหาภาพได้ในขณะนี้ กรุณาลองใหม่อีกครั้ง</div>`;
+      } catch (err) {
+        statusText.textContent = "เกิดข้อผิดพลาดในการดึงรูปภาพ";
+        resultsContainer.innerHTML = `<div class="empty">ไม่สามารถดึงรูปภาพได้ในขณะนี้ (อาจติดโควต้า API ชั่วคราว)</div>`;
       }
     }
 
-    searchBtn.addEventListener("click", () => searchImages(searchInput.value));
-    searchInput.addEventListener("keydown", e => {
-      if (e.key === "Enter") searchImages(searchInput.value);
-    });
+    function doSearch() {
+      const q = searchInput.value.trim();
+      if (!q) {
+        statusText.textContent = "กรุณาพิมพ์คำที่ต้องการค้นหาก่อนครับ";
+        return;
+      }
 
-    chips.forEach(chip => {
-      chip.addEventListener("click", () => {
-        searchInput.value = chip.textContent;
-        searchImages(chip.textContent);
+      const lower = q.toLowerCase();
+      if (BANNED_KEYWORDS.some(w => lower.includes(w))) {
+        statusText.textContent = "⚠️ ไม่อนุญาตให้ค้นหาเนื้อหาที่ไม่เหมาะสม";
+        resultsContainer.className = "text-results";
+        resultsContainer.innerHTML = `<div class="empty">❌ ระบบกรองเนื้อหา 18+ อัตโนมัติ</div>`;
+        return;
+      }
+
+      if (currentMode === "wiki") {
+        searchWiki(q);
+      } else {
+        searchImages(q);
+      }
+    }
+
+    tabBtns.forEach(btn => {
+      btn.addEventListener("click", () => {
+        tabBtns.forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentMode = btn.dataset.mode;
+        resultsContainer.innerHTML = "";
+        statusText.textContent = currentMode === "wiki"
+          ? "โหมดความรู้: ค้นหาภาษา ประวัติศาสตร์ คณิตศาสตร์ เทคโนโลยี ดิจิทัล ฯลฯ"
+          : "โหมดรูปภาพ: ค้นหาภาพปลอดภัยทั่วโลก (กรอง 18+)";
+        renderChips();
+        if (searchInput.value.trim()) doSearch();
       });
     });
+
+    searchBtn.addEventListener("click", doSearch);
+    searchInput.addEventListener("keydown", e => {
+      if (e.key === "Enter") doSearch();
+    });
+
+    renderChips();
   </script>
 </body>
 </html>
