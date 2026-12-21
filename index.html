@@ -1,22 +1,106 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ABEX</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>abex</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      max-width: 900px;
+      margin: 40px auto;
+      padding: 0 16px;
+      line-height: 1.6;
+    }
+    .search-box {
+      position: sticky;
+      top: 12px;
+      z-index: 10;
+      margin-bottom: 24px;
+    }
+    #searchInput {
+      width: 100%;
+      padding: 12px 16px;
+      font-size: 16px;
+      border: 1px solid #ccc;
+      border-radius: 10px;
+      box-sizing: border-box;
+      background: #fff;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    }
+    .search-status {
+      font-size: 13px;
+      color: #666;
+      margin-top: 6px;
+    }
+    .no-result {
+      display: none;
+      padding: 20px;
+      text-align: center;
+      color: #777;
+      border: 1px dashed #ccc;
+      border-radius: 10px;
+    }
+  </style>
 </head>
 <body>
-  <h1>สวัสดีจาก ABEX</h1>
-  <p>หน้าเว็บแรกของฉันบน GitHub Pages</p>
+
+  <!-- ช่องค้นหา -->
+  <div class="search-box">
+    <input type="text" id="searchInput" placeholder="พิมพ์คำที่ต้องการค้นหา..." autocomplete="off">
+    <div class="search-status" id="searchStatus"></div>
+  </div>
+
+  <!-- เนื้อหาหลักของเว็บ (วางโค้ดเดิมของคุณไว้ในนี้) -->
+  <main id="contentArea">
+    <h1>หน้าเว็บของฉัน</h1>
+    <ul>
+      <li>ตัวอย่างรายการที่ 1</li>
+      <li>ตัวอย่างรายการที่ 2</li>
+      <li>ตัวอย่างรายการที่ 3</li>
+    </ul>
+  </main>
+
+  <div class="no-result" id="noResult">ไม่พบข้อมูลที่ค้นหา</div>
+
+  <script>
+    const searchInput = document.getElementById('searchInput');
+    const contentArea = document.getElementById('contentArea');
+    const noResult = document.getElementById('noResult');
+    const searchStatus = document.getElementById('searchStatus');
+
+    // เลือกบล็อกย่อยที่ต้องการให้ซ่อน/แสดงตามคำค้นหา
+    const targets = Array.from(
+      contentArea.querySelectorAll('li, tr, .card, .item, article, section > p, section > div')
+    );
+
+    searchInput.addEventListener('input', () => {
+      const query = searchInput.value.trim().toLowerCase();
+
+      if (!query) {
+        targets.forEach(el => (el.style.display = ''));
+        noResult.style.display = 'none';
+        searchStatus.textContent = '';
+        return;
+      }
+
+      let matchedCount = 0;
+
+      if (targets.length > 0) {
+        targets.forEach(el => {
+          const text = el.textContent.toLowerCase();
+          const isMatch = text.includes(query);
+          el.style.display = isMatch ? '' : 'none';
+          if (isMatch) matchedCount++;
+        });
+      } else {
+        const hasMatch = contentArea.textContent.toLowerCase().includes(query);
+        matchedCount = hasMatch ? 1 : 0;
+      }
+
+      noResult.style.display = matchedCount === 0 ? 'block' : 'none';
+      searchStatus.textContent = `พบผลลัพธ์ที่ตรงกัน ${matchedCount} รายการ`;
+    });
+  </script>
 </body>
 </html>
-<!-- ช่องค้นหา -->
-<input type="text" id="searchInput" placeholder="ค้นหา..." onkeyup="filterItems()" style="width: 100%; max-width: 400px; padding: 10px 14px; font-size: 16px; border: 1px solid #ccc; border-radius: 8px; margin-bottom: 16px; box-sizing: border-box;">
-
-<!-- ตัวอย่างรายการที่จะถูกค้นหา (ปรับเป็นเนื้อหาของคุณได้เลย) -->
-<ul id="itemList">
-  <li>รายการที่ 1</li>
-  <li>รายการที่ 2</li>
-  <li>รายการที่ 3</li>
-</ul>
-
